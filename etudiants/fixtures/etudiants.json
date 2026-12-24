@@ -1,0 +1,6 @@
+[
+  {"model": "etudiants.etudiant", "pk": 1, "fields": {"matricule": "ETU001", "nom": "Diallo", "prenom": "Amina", "filiere": "Informatique", "date_inscription": "2026-12-24"}},
+  {"model": "etudiants.etudiant", "pk": 2, "fields": {"matricule": "ETU002", "nom": "Benali", "prenom": "Yacine", "filiere": "Génie logiciel", "date_inscription": "2026-12-24"}},
+  {"model": "etudiants.etudiant", "pk": 3, "fields": {"matricule": "ETU003", "nom": "Haddad", "prenom": "Sara", "filiere": "Réseaux", "date_inscription": "2026-12-24"}},
+  {"model": "etudiants.etudiant", "pk": 4, "fields": {"matricule": "ETU004", "nom": "Mansouri", "prenom": "Karim", "filiere": "Intelligence artificielle", "date_inscription": "2026-12-24"}}
+]
