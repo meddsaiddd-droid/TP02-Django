@@ -1,0 +1,28 @@
+PARCOURS DE LA REQUETE HTTP : GET /etudiants/
+
+  Navigateur
+      |  GET /etudiants/
+      v
+  Serveur Django (runserver) + middlewares
+      |
+      v
+  firstprojet/urls.py      path("etudiants/", include("etudiants.urls"))
+      |
+      v
+  etudiants/urls.py        path("", views.liste_etudiants)
+      |
+      v
+  etudiants/views.py       liste_etudiants(request)
+      |                         ^
+      |  requête ORM            |  étudiants
+      v                         |
+  etudiants/models.py  <-->  db.sqlite3
+
+  views.py --- contexte {"etudiants": ...} ---> templates/etudiants/liste.html
+                                                      |
+                                                      v
+  Navigateur  <--- HttpResponse 200 (HTML) ---  render()
+      |
+      |  GET /static/etudiants/style.css
+      v
+  Page mise en forme

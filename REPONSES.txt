@@ -1,0 +1,159 @@
+TP 02 - Application Django « etudiants »
+REPONSES AUX QUESTIONS
+========================================
+
+2. VERIFIER L'ENVIRONNEMENT
+---------------------------
+Python : 3.15.2
+Django : 6.1.4
+python manage.py check : « System check identified no issues (0 silenced). »
+
+3. CREER L'APPLICATION
+----------------------
+Arborescence après startapp etudiants :
+
+firstprojet/
+|-- manage.py
+|-- firstprojet/
+|   |-- __init__.py
+|   |-- asgi.py
+|   |-- settings.py
+|   |-- urls.py
+|   `-- wsgi.py
+`-- etudiants/
+    |-- __init__.py
+    |-- admin.py
+    |-- apps.py
+    |-- models.py
+    |-- tests.py
+    |-- views.py
+    `-- migrations/
+        `-- __init__.py
+
+Le dossier firstprojet/ (celui qui contient settings.py) regroupe la
+configuration globale du projet : réglages, URL principales, WSGI/ASGI.
+Le dossier etudiants/ est une application : il contient le code d'une
+fonctionnalité précise (modèle, vues, URL, templates des étudiants).
+
+4. DECLARER L'APPLICATION
+-------------------------
+Django parcourt INSTALLED_APPS pour savoir où chercher les modèles, les
+migrations, les templates, les fichiers statiques et les enregistrements
+admin. Une application non déclarée est ignorée par ces mécanismes.
+Résultat de check après l'ajout : aucune erreur.
+
+5. PREMIERE VUE
+---------------
+- request : objet HttpRequest créé par Django ; il contient les informations
+  de la requête (méthode, paramètres GET/POST, en-têtes, utilisateur...).
+- HttpResponse : objet renvoyé par la vue ; il contient le corps, le code de
+  statut (200 par défaut) et les en-têtes envoyés au navigateur.
+Remarque : le message fixe de cette étape a été remplacé à l'étape 7 par le
+message personnalisé.
+
+6. URLS DE L'APPLICATION
+------------------------
+Avec la version finale de la vue, /etudiants/bonjour/ affiche
+« Bonjour Visiteur ! » avec le code HTTP 200.
+
+7. PARAMETRES GET
+-----------------
+/etudiants/bonjour/            -> Bonjour Visiteur !
+/etudiants/bonjour/?nom=Amina  -> Bonjour Amina !
+Sans paramètre, get() renvoie la valeur par défaut « Visiteur » ; sinon il
+renvoie la valeur de l'URL. La propriété utilisée est request.GET (un
+QueryDict, semblable à un dictionnaire).
+
+8. CHEMIN DE LA REQUETE
+-----------------------
+1) Le navigateur demande /etudiants/.
+2) firstprojet/urls.py reconnaît le préfixe « etudiants/ » et délègue le reste
+   à etudiants/urls.py grâce à include().
+3) etudiants/urls.py associe le chemin restant « » à views.liste_etudiants.
+4) Django appelle liste_etudiants(request), qui renvoie la réponse.
+
+9. TEMPLATE DYNAMIQUE
+---------------------
+La page affiche quatre lignes d'étudiants. Si l'on modifie un nom dans la
+liste Python, le nouveau nom apparaît après rechargement : le template n'a pas
+changé, il est simplement rendu avec les nouvelles données du contexte.
+(La liste Python a ensuite été remplacée par l'ORM, voir étape 14.)
+
+10. TEMPLATE ET FICHIER STATIQUE
+--------------------------------
+Un template est traité côté serveur : Django y remplace les variables et
+exécute les balises, donc le résultat peut varier à chaque requête. Un fichier
+statique (CSS, JS, image) est envoyé tel quel au navigateur.
+Capture : captures/capture_etudiants.png
+
+11. MODELE ETUDIANT
+-------------------
+- unique=True interdit deux étudiants avec le même matricule. La règle est
+  vérifiée par les formulaires et imposée par une contrainte dans la base.
+- DateField garantit une vraie date : validation, tri chronologique, filtres
+  par période et objet date en Python. Un CharField accepterait n'importe quel
+  texte et trierait par ordre alphabétique.
+
+12. MIGRATIONS
+--------------
+makemigrations compare les modèles aux migrations existantes et écrit un
+fichier de migration, sans modifier les tables. migrate exécute les migrations
+non appliquées et modifie réellement le schéma de la base.
+Fichier créé : etudiants/migrations/0001_initial.py
+
+13. MATRICULE EN DOUBLE
+-----------------------
+L'enregistrement est refusé : le formulaire se réaffiche avec l'erreur
+« Etudiant with this Matricule already exists. » et aucun étudiant n'est
+ajouté.
+
+14. DONNEES DE SQLITE
+---------------------
+Oui, la page se met à jour sans modifier le code : après l'ajout d'un étudiant
+dans l'admin, /etudiants/ passe de 4 à 5 lignes. La vue exécute la requête ORM
+à chaque appel et lit donc l'état actuel de la base.
+
+16. QUESTIONS DE COMPREHENSION
+------------------------------
+a) Pourquoi peut-on afficher « Bonjour » sans modèle Django ?
+   Une vue doit seulement renvoyer une réponse HTTP. Le modèle ne sert que si
+   l'on a besoin de données stockées en base.
+
+b) Pourquoi deux fichiers urls.py ?
+   Celui du projet aiguille vers les applications ; celui de l'application
+   décrit ses propres routes. L'application reste ainsi indépendante et
+   réutilisable.
+
+c) Que représente request et que retourne render() ?
+   request représente la requête HTTP reçue. render() combine un template et un
+   contexte, puis retourne un HttpResponse contenant le HTML produit.
+
+d) Pourquoi admin.py ne remplace-t-il pas views.py ?
+   admin.py configure l'interface de gestion réservée au personnel autorisé.
+   views.py définit les pages destinées aux utilisateurs du site.
+
+e) Quelle est la responsabilité de settings.py ?
+   Il configure le projet : applications installées, base SQLite, templates,
+   fichiers statiques, middlewares et sécurité.
+
+f) Que se passe-t-il si on supprime etudiants de INSTALLED_APPS ?
+   Le modèle Etudiant n'appartient plus à une application connue : son import
+   (par admin.py ou views.py) provoque une RuntimeError indiquant que le modèle
+   n'est pas dans INSTALLED_APPS, et le projet ne démarre plus correctement.
+   Les templates, statiques et migrations de l'application ne sont plus
+   trouvés non plus.
+
+g) Quelle différence entre une liste Python et Etudiant.objects.all() ?
+   La liste est en mémoire, écrite dans le code et perdue à l'arrêt du
+   programme. objects.all() retourne un QuerySet : une requête paresseuse,
+   exécutée au moment du parcours, sur des données persistantes, et que l'on
+   peut filtrer ou trier en SQL.
+
+h) A quoi sert __str__ ?
+   A donner une représentation lisible de l'objet, par exemple
+   « ETU001 - Diallo » dans l'admin et le shell, au lieu de
+   « Etudiant object (1) ».
+
+17. SCHEMA DU PARCOURS HTTP
+---------------------------
+Voir SCHEMA_REQUETE.txt
