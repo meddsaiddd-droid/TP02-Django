@@ -1,0 +1,24 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Étudiants</title>
+  <link rel="stylesheet" href="{% static 'etudiants/style.css' %}">
+</head>
+<body>
+  <h1>Liste des étudiants</h1>
+  <table border="1">
+    <tr><th>Nom</th><th>Prénom</th><th>Filière</th></tr>
+    {% for etudiant in etudiants %}
+    <tr>
+      <td>{{ etudiant.nom }}</td>
+      <td>{{ etudiant.prenom }}</td>
+      <td>{{ etudiant.filiere }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="3">Aucun étudiant enregistré.</td></tr>
+    {% endfor %}
+  </table>
+</body>
+</html>
